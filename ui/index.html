@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Add-in Launcher</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="launcher.js" type="module"></script>
+</head>
+<body>
+    <header>
+        <img src="icons/launcher.png" alt="" width="28" height="28">
+        <h1>Add-in Launcher</h1>
+        <span id="checked" role="status"></span>
+        <button id="check" type="button">Check for updates</button>
+        <button id="update-all" type="button" class="primary" hidden>Update all</button>
+    </header>
+    <main>
+        <div id="notices" aria-live="polite"></div>
+        <section id="installed" hidden>
+            <h2>Installed</h2>
+            <div class="cards"></div>
+        </section>
+        <section id="available" hidden>
+            <h2>Not installed</h2>
+            <div class="cards"></div>
+        </section>
+    </main>
+    <footer id="version"></footer>
+
+    <template id="card">
+        <article>
+            <img alt="" width="64" height="64">
+            <div class="about">
+                <h3></h3>
+                <p class="description"></p>
+                <p class="version"></p>
+            </div>
+            <p class="warning" hidden></p>
+            <p class="error" role="alert" hidden></p>
+            <div class="working" hidden>
+                <span></span>
+                <progress max="100"></progress>
+            </div>
+            <div class="actions"></div>
+        </article>
+    </template>
+
+    <dialog id="confirm">
+        <form method="dialog">
+            <h2></h2>
+            <p></p>
+            <div class="actions">
+                <button value="yes" class="primary"></button>
+                <button value="no" autofocus>Cancel</button>
+            </div>
+        </form>
+    </dialog>
+</body>
+</html>

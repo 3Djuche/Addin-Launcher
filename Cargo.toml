@@ -1,0 +1,31 @@
+[package]
+name = "addin-launcher"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+
+[build-dependencies]
+tauri-build = "2"
+
+[dependencies]
+tauri = "=2.11.1"
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+# The platform verifier trusts the certificates Windows trusts, so company networks that inspect HTTPS still work.
+ureq = { version = "3", features = ["platform-verifier"] }
+winreg = "0.55"
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_System_ApplicationInstallationAndServicing",
+    "Win32_System_Diagnostics_ToolHelp",
+] }
+
+# Debug information isn't used, and leaving it out makes test builds much faster.
+[profile.dev]
+debug = false
+
+[profile.release]
+lto = "thin"
+strip = true
