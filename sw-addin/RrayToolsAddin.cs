@@ -31,7 +31,7 @@ namespace RrayTools
     public sealed class SwAddin : ISwAddin
     {
         public const string AddinId = "7D4C8E32-4B9A-4D21-9E5F-2A7C1E6B8F41";
-        private const int CommandGroupId = 681202;
+        private const int CommandGroupId = 681203;
         private const string TabName = "RRay Tools";
 
         private const string FftGuid = "{00E5E9CC-820C-4391-AF06-C34E50728BCB}";
@@ -144,7 +144,7 @@ namespace RrayTools
                 return;
 
             // Remove any prior cached command groups so SolidWorks always builds the full menu & tab fresh.
-            foreach (int oldId in new[] { 681200, 681201, CommandGroupId })
+            foreach (int oldId in new[] { 681200, 681201, 681202, CommandGroupId })
             {
                 try { commands.RemoveCommandGroup2(oldId, true); } catch { }
             }
@@ -172,7 +172,8 @@ namespace RrayTools
             group.HasMenu = true;
             group.HasToolbar = true;
             group.ShowInDocumentType =
-                (int)swDocumentTypes_e.swDocPART
+                (int)swDocumentTypes_e.swDocNONE
+                | (int)swDocumentTypes_e.swDocPART
                 | (int)swDocumentTypes_e.swDocASSEMBLY
                 | (int)swDocumentTypes_e.swDocDRAWING;
 
@@ -222,6 +223,9 @@ namespace RrayTools
             cmdFftRefUpdates = idxRefUpdates >= 0 ? group.get_CommandID(idxRefUpdates) : 0;
             cmdFftRunExports = idxRunExports >= 0 ? group.get_CommandID(idxRunExports) : 0;
 
+            Log(string.Format("CommandIDs: PDM={0} BOM={1} CutList={2} Export={3} Drawing={4}",
+                cmdFft, cmdAutoBom, cmdAutoCutList, cmdAutoExport, cmdDrawingEditor));
+
             int[] vaultSection = NonZero(cmdFftWorkspace, cmdFftCheckOut, cmdFftCheckIn, cmdFftCancelCheckout, cmdFftWriteVault, cmdFftRefUpdates, cmdFftRunExports);
 
             // Sectioned CommandManager tab per document type
@@ -232,7 +236,7 @@ namespace RrayTools
 
             RebuildTab((int)swDocumentTypes_e.swDocASSEMBLY,
                 NonZero(cmdFft),
-                NonZero(cmdAutoBom, cmdAutoExport),
+                NonZero(cmdAutoBom, cmdAutoCutList, cmdAutoExport),
                 vaultSection);
 
             RebuildTab((int)swDocumentTypes_e.swDocDRAWING,
@@ -287,31 +291,11 @@ namespace RrayTools
             catch { return null; }
         }
 
-        private object GetOrLoadAddin(string guid)
-        {
-            object target = GetAddin(guid);
-            if (target != null) return target;
-            string dllPath = GetAddinDllPath(guid);
-            if (!string.IsNullOrEmpty(dllPath) && File.Exists(dllPath))
-            {
-                try
-                {
-                    swApp.LoadAddIn(dllPath);
-                    target = GetAddin(guid);
-                }
-                catch (Exception ex)
-                {
-                    Log("LoadAddIn(" + dllPath + ") failed: " + ex.Message);
-                }
-            }
-            return target;
-        }
-
         private void Invoke(string guid, string toolName, string method)
         {
             try
             {
-                object target = GetOrLoadAddin(guid);
+                object target = GetAddin(guid);
                 if (target == null)
                 {
                     MessageBox.Show(
@@ -350,17 +334,10 @@ namespace RrayTools
             }
         }
 
-        private int QueryLaunchEnable(string guid, string method)
-        {
-            object target = GetAddin(guid);
-            if (target == null) return IsAddinInstalled(guid) ? 1 : 0;
-            return QueryEnable(guid, method);
-        }
-
         // Public SolidWorks callbacks
 
         public void RunFft() { Invoke(FftGuid, "PDM", "ShowFastFeatureTree"); }
-        public int EnableFft() { return QueryLaunchEnable(FftGuid, "EnableFastFeatureTree"); }
+        public int EnableFft() { return QueryEnable(FftGuid, "EnableFastFeatureTree"); }
 
         public void RunFftWorkspace() { Invoke(FftGuid, "PDM", "ShowWorkspaceSetup"); }
         public int EnableFftWorkspace() { return QueryEnable(FftGuid, "EnableWorkspaceSetup"); }
@@ -384,16 +361,16 @@ namespace RrayTools
         public int EnableFftRunExports() { return QueryEnable(FftGuid, "EnableRunExports"); }
 
         public void RunAutoBom() { Invoke(AutoBomGuid, "BOM", "ShowAutoBom"); }
-        public int EnableAutoBom() { return QueryLaunchEnable(AutoBomGuid, "EnableAutoBom"); }
+        public int EnableAutoBom() { return QueryEnable(AutoBomGuid, "EnableAutoBom"); }
 
         public void RunAutoCutList() { Invoke(AutoCutListGuid, "CutList", "LabelCutList"); }
-        public int EnableAutoCutList() { return QueryLaunchEnable(AutoCutListGuid, "CanLabel"); }
+        public int EnableAutoCutList() { return QueryEnable(AutoCutListGuid, "CanLabel"); }
 
         public void RunAutoExport() { Invoke(AutoExportGuid, "Export", "OpenExport"); }
-        public int EnableAutoExport() { return QueryLaunchEnable(AutoExportGuid, "CanOpen"); }
+        public int EnableAutoExport() { return QueryEnable(AutoExportGuid, "CanOpen"); }
 
         public void RunDrawingEditor() { Invoke(DrawingEditorGuid, "Drawing", "ShowDrawingEditor"); }
-        public int EnableDrawingEditor() { return QueryLaunchEnable(DrawingEditorGuid, "EnableDrawingEditor"); }
+        public int EnableDrawingEditor() { return QueryEnable(DrawingEditorGuid, "EnableDrawingEditor"); }
 
         // Installation detection & icon strip generation
 
