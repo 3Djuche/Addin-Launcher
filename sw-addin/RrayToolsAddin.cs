@@ -31,7 +31,7 @@ namespace RrayTools
     public sealed class SwAddin : ISwAddin
     {
         public const string AddinId = "7D4C8E32-4B9A-4D21-9E5F-2A7C1E6B8F41";
-        private const int CommandGroupId = 681203;
+        private const int CommandGroupId = 681204;
         private const string TabName = "RRay Tools";
 
         private const string FftGuid = "{00E5E9CC-820C-4391-AF06-C34E50728BCB}";
@@ -144,7 +144,7 @@ namespace RrayTools
                 return;
 
             // Remove any prior cached command groups so SolidWorks always builds the full menu & tab fresh.
-            foreach (int oldId in new[] { 681200, 681201, 681202, CommandGroupId })
+            foreach (int oldId in new[] { 681200, 681201, 681202, 681203, CommandGroupId })
             {
                 try { commands.RemoveCommandGroup2(oldId, true); } catch { }
             }
@@ -226,23 +226,23 @@ namespace RrayTools
             Log(string.Format("CommandIDs: PDM={0} BOM={1} CutList={2} Export={3} Drawing={4}",
                 cmdFft, cmdAutoBom, cmdAutoCutList, cmdAutoExport, cmdDrawingEditor));
 
-            int[] vaultSection = NonZero(cmdFftWorkspace, cmdFftCheckOut, cmdFftCheckIn, cmdFftCancelCheckout, cmdFftWriteVault, cmdFftRefUpdates, cmdFftRunExports);
+            int[] pdmSection = NonZero(cmdFft, cmdFftWorkspace, cmdFftCheckOut, cmdFftCheckIn, cmdFftCancelCheckout, cmdFftWriteVault, cmdFftRefUpdates, cmdFftRunExports);
 
-            // Sectioned CommandManager tab per document type
+            // Distinct CommandManager section per add-in for each document type
             RebuildTab((int)swDocumentTypes_e.swDocPART,
-                NonZero(cmdFft),
-                NonZero(cmdAutoCutList, cmdAutoExport),
-                vaultSection);
+                pdmSection,
+                NonZero(cmdAutoCutList),
+                NonZero(cmdAutoExport));
 
             RebuildTab((int)swDocumentTypes_e.swDocASSEMBLY,
-                NonZero(cmdFft),
-                NonZero(cmdAutoBom, cmdAutoCutList, cmdAutoExport),
-                vaultSection);
+                pdmSection,
+                NonZero(cmdAutoBom),
+                NonZero(cmdAutoCutList),
+                NonZero(cmdAutoExport));
 
             RebuildTab((int)swDocumentTypes_e.swDocDRAWING,
-                NonZero(cmdFft),
-                NonZero(cmdDrawingEditor),
-                vaultSection);
+                pdmSection,
+                NonZero(cmdDrawingEditor));
         }
 
         private void RebuildTab(int documentType, params int[][] sections)
