@@ -21,7 +21,7 @@ Downloads and setup logs are in `%LOCALAPPDATA%\AddinLauncher`.
 
 1. Raise the version of each add-in that changed. Without a new version number nobody is offered the update.
 2. Build its setup program: `Package.cmd` in CutList, Export, BOM and Drawing, or
-   `scripts\Build-Installer.ps1 -ProductVersion 1.0.1` in FastFeatureTree.
+   `scripts\Build-Installer.ps1 -ProductVersion 1.0.1` in PDM.
 3. If the launcher changed, raise its version in `tauri.conf.json` and `Cargo.toml`, and run `scripts\Package.ps1`.
 4. Run `scripts\New-Release.ps1`. It collects the public add-ins in `release\<date>\`, stops if a published version's contents
    changed without a new number, and prints the command that publishes the release.

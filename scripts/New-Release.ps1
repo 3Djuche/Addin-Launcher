@@ -16,11 +16,11 @@ $address = 'https://github.com/3Djuche/Addin-Launcher/releases'
 
 $sources = @(
     @{ id = 'launcher';          files = 'Addin-Launcher\build\AddinLauncher-setup-*.exe' }
-    @{ id = 'fast-feature-tree'; repository = 'FastFeatureTree'; files = 'PDM\installer\bin\Release\FastFeatureTree.msi' }
-    @{ id = 'auto-cut-list';     repository = 'CutList'; files = 'CutList\build\AutoCutList-setup-*.exe' }
-    @{ id = 'auto-export';       repository = 'Export'; files = 'Export\build\AutoExport-setup-*.exe' }
-    @{ id = 'auto-bom';          repository = 'BOM'; files = 'BOM\build\AutoBom-setup-*.exe' }
-    @{ id = 'drawing-editor';    repository = 'Drawing'; files = 'Drawing\artifacts\DrawingEditor-setup-*.exe' }
+    @{ id = 'fast-feature-tree'; repository = 'PDM'; files = 'PDM\installer\bin\Release\PDM.msi' }
+    @{ id = 'auto-cut-list';     repository = 'CutList'; files = 'CutList\build\CutList-setup-*.exe' }
+    @{ id = 'auto-export';       repository = 'Export'; files = 'Export\build\Export-setup-*.exe' }
+    @{ id = 'auto-bom';          repository = 'BOM'; files = 'BOM\build\BOM-setup-*.exe' }
+    @{ id = 'drawing-editor';    repository = 'Drawing'; files = 'Drawing\artifacts\Drawing-setup-*.exe' }
 )
 
 function Get-MsiVersion([string]$Path) {

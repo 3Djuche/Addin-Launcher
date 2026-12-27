@@ -30,7 +30,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%LAUNCHER_ROOT%scripts\
 if errorlevel 1 goto :fail
 
 echo.
-echo [2/6] Building and installing PDM (FastFeatureTree)...
+echo [2/6] Building and installing PDM...
 call "%REPOS%\PDM\install.cmd" Debug
 if errorlevel 1 goto :fail
 

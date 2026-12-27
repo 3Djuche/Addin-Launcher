@@ -175,15 +175,15 @@ namespace RrayTools
 
             // Main tools
             if (hasFft)
-                idxFft = group.AddCommandItem2("FastFeatureTree", -1, "Open FastFeatureTree", "FastFeatureTree", 0, "RunFft", "EnableFft", 1, itemType);
+                idxFft = group.AddCommandItem2("PDM", -1, "Open PDM", "PDM", 0, "RunFft", "EnableFft", 1, itemType);
             if (hasBom)
-                idxBom = group.AddCommandItem2("Auto Bom", -1, "Open Auto Bom", "Auto Bom", 1, "RunAutoBom", "EnableAutoBom", 2, itemType);
+                idxBom = group.AddCommandItem2("BOM", -1, "Open BOM", "BOM", 1, "RunAutoBom", "EnableAutoBom", 2, itemType);
             if (hasCutList)
-                idxCutList = group.AddCommandItem2("Auto Cutlist", -1, "Label cut-list items", "Auto Cutlist", 2, "RunAutoCutList", "EnableAutoCutList", 3, itemType);
+                idxCutList = group.AddCommandItem2("CutList", -1, "Label cut-list items", "CutList", 2, "RunAutoCutList", "EnableAutoCutList", 3, itemType);
             if (hasExport)
-                idxExport = group.AddCommandItem2("Auto Export", -1, "Export STEP files and flat patterns", "Auto Export", 3, "RunAutoExport", "EnableAutoExport", 4, itemType);
+                idxExport = group.AddCommandItem2("Export", -1, "Export STEP files and flat patterns", "Export", 3, "RunAutoExport", "EnableAutoExport", 4, itemType);
             if (hasDrawing)
-                idxDrawing = group.AddCommandItem2("Drawing Editor", -1, "Open Drawing Editor", "Drawing Editor", 4, "RunDrawingEditor", "EnableDrawingEditor", 5, itemType);
+                idxDrawing = group.AddCommandItem2("Drawing", -1, "Open Drawing", "Drawing", 4, "RunDrawingEditor", "EnableDrawingEditor", 5, itemType);
 
             // FastFeatureTree vault & workspace commands (separated in menu with a spacer)
             if (hasFft)
@@ -322,40 +322,40 @@ namespace RrayTools
 
         // Public SolidWorks callbacks
 
-        public void RunFft() { Invoke(FftGuid, "FastFeatureTree", "ShowFastFeatureTree"); }
+        public void RunFft() { Invoke(FftGuid, "PDM", "ShowFastFeatureTree"); }
         public int EnableFft() { return QueryEnable(FftGuid, "EnableFastFeatureTree"); }
 
-        public void RunFftWorkspace() { Invoke(FftGuid, "FastFeatureTree", "ShowWorkspaceSetup"); }
+        public void RunFftWorkspace() { Invoke(FftGuid, "PDM", "ShowWorkspaceSetup"); }
         public int EnableFftWorkspace() { return QueryEnable(FftGuid, "EnableWorkspaceSetup"); }
 
-        public void RunFftCheckOut() { Invoke(FftGuid, "FastFeatureTree", "CheckOutActiveDocument"); }
+        public void RunFftCheckOut() { Invoke(FftGuid, "PDM", "CheckOutActiveDocument"); }
         public int EnableFftCheckOut() { return QueryEnable(FftGuid, "EnableCheckOutActiveDocument"); }
 
-        public void RunFftCheckIn() { Invoke(FftGuid, "FastFeatureTree", "CheckInActiveDocument"); }
+        public void RunFftCheckIn() { Invoke(FftGuid, "PDM", "CheckInActiveDocument"); }
         public int EnableFftCheckIn() { return QueryEnable(FftGuid, "EnableCheckInActiveDocument"); }
 
-        public void RunFftCancelCheckout() { Invoke(FftGuid, "FastFeatureTree", "CancelCheckoutActiveDocument"); }
+        public void RunFftCancelCheckout() { Invoke(FftGuid, "PDM", "CancelCheckoutActiveDocument"); }
         public int EnableFftCancelCheckout() { return QueryEnable(FftGuid, "EnableCancelCheckoutActiveDocument"); }
 
-        public void RunFftWriteVault() { Invoke(FftGuid, "FastFeatureTree", "WriteVaultValuesActiveDocument"); }
+        public void RunFftWriteVault() { Invoke(FftGuid, "PDM", "WriteVaultValuesActiveDocument"); }
         public int EnableFftWriteVault() { return QueryEnable(FftGuid, "EnableWriteVaultValuesActiveDocument"); }
 
-        public void RunFftRefUpdates() { Invoke(FftGuid, "FastFeatureTree", "MakeReferenceUpdates"); }
+        public void RunFftRefUpdates() { Invoke(FftGuid, "PDM", "MakeReferenceUpdates"); }
         public int EnableFftRefUpdates() { return QueryEnable(FftGuid, "EnableMakeReferenceUpdates"); }
 
-        public void RunFftRunExports() { Invoke(FftGuid, "FastFeatureTree", "RunExports"); }
+        public void RunFftRunExports() { Invoke(FftGuid, "PDM", "RunExports"); }
         public int EnableFftRunExports() { return QueryEnable(FftGuid, "EnableRunExports"); }
 
-        public void RunAutoBom() { Invoke(AutoBomGuid, "Auto Bom", "ShowAutoBom"); }
+        public void RunAutoBom() { Invoke(AutoBomGuid, "BOM", "ShowAutoBom"); }
         public int EnableAutoBom() { return QueryEnable(AutoBomGuid, "EnableAutoBom"); }
 
-        public void RunAutoCutList() { Invoke(AutoCutListGuid, "Auto Cutlist", "LabelCutList"); }
+        public void RunAutoCutList() { Invoke(AutoCutListGuid, "CutList", "LabelCutList"); }
         public int EnableAutoCutList() { return QueryEnable(AutoCutListGuid, "CanLabel"); }
 
-        public void RunAutoExport() { Invoke(AutoExportGuid, "Auto Export", "OpenExport"); }
+        public void RunAutoExport() { Invoke(AutoExportGuid, "Export", "OpenExport"); }
         public int EnableAutoExport() { return QueryEnable(AutoExportGuid, "CanOpen"); }
 
-        public void RunDrawingEditor() { Invoke(DrawingEditorGuid, "Drawing Editor", "ShowDrawingEditor"); }
+        public void RunDrawingEditor() { Invoke(DrawingEditorGuid, "Drawing", "ShowDrawingEditor"); }
         public int EnableDrawingEditor() { return QueryEnable(DrawingEditorGuid, "EnableDrawingEditor"); }
 
         // Installation detection & icon strip generation
