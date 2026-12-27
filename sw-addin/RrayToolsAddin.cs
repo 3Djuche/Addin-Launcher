@@ -31,8 +31,8 @@ namespace RrayTools
     public sealed class SwAddin : ISwAddin
     {
         public const string AddinId = "7D4C8E32-4B9A-4D21-9E5F-2A7C1E6B8F41";
-        private const int CommandGroupId = 681200;
-        private const string TabName = "Rray Tools";
+        private const int CommandGroupId = 681202;
+        private const string TabName = "RRay Tools";
 
         private const string FftGuid = "{00E5E9CC-820C-4391-AF06-C34E50728BCB}";
         private const string AutoBomGuid = "{E134806A-6834-451B-80E5-94CFA4967D88}";
@@ -74,8 +74,8 @@ namespace RrayTools
             using (var key = Registry.LocalMachine.CreateSubKey(@"SOFTWARE\SOLIDWORKS\AddIns\{" + AddinId + "}"))
             {
                 key.SetValue("", 0, RegistryValueKind.DWord);
-                key.SetValue("Title", "Rray Tools");
-                key.SetValue("Description", "Unified Rray Tools tab and Tools menu for SolidWorks add-ins.");
+                key.SetValue("Title", "RRay Tools");
+                key.SetValue("Description", "Unified RRay Tools tab and Tools menu for SolidWorks add-ins.");
                 string icon = EnsureSingleIcon16();
                 if (!string.IsNullOrEmpty(icon) && File.Exists(icon))
                     key.SetValue("Icon Path", icon);
@@ -138,21 +138,29 @@ namespace RrayTools
             bool hasExport = IsAddinInstalled(AutoExportGuid);
             bool hasDrawing = IsAddinInstalled(DrawingEditorGuid);
 
+            Log(string.Format("BuildCommandsAndTabs: PDM={0} BOM={1} CutList={2} Export={3} Drawing={4}", hasFft, hasBom, hasCutList, hasExport, hasDrawing));
+
             if (!hasFft && !hasBom && !hasCutList && !hasExport && !hasDrawing)
                 return;
 
+            // Remove any prior cached command groups so SolidWorks always builds the full menu & tab fresh.
+            foreach (int oldId in new[] { 681200, 681201, CommandGroupId })
+            {
+                try { commands.RemoveCommandGroup2(oldId, true); } catch { }
+            }
+
             int errors = 0;
-            // HasMenu = true creates "Tools > Rray Tools >" with an arrow automatically.
+            // HasMenu = true creates "Tools > RRay Tools >" with an arrow automatically.
             var group = commands.CreateCommandGroup2(
                 CommandGroupId,
                 TabName,
-                "Rray Tools",
-                "Rray Tools for SolidWorks",
+                "RRay Tools",
+                "RRay Tools for SolidWorks",
                 -1,
                 true,
                 ref errors);
             if (group == null)
-                throw new InvalidOperationException("Could not create Rray Tools command group: " + errors);
+                throw new InvalidOperationException("Could not create RRay Tools command group: " + errors);
 
             string[] strips = EnsureIconStrips();
             if (strips != null && strips.Length > 0)
@@ -238,14 +246,16 @@ namespace RrayTools
             var nonEmpty = sections.Where(s => s != null && s.Length > 0).ToArray();
             if (nonEmpty.Length == 0) return;
 
-            // Remove any existing "Rray Tools" tabs owned by this host so sections stay clean and never duplicate.
+            // Remove any existing "Rray Tools" / "RRay Tools" tabs owned by this host so sections stay clean and never duplicate.
             var existingTabs = commands.CommandTabs(documentType) as object[];
             if (existingTabs != null)
             {
                 foreach (object tabObj in existingTabs)
                 {
                     var existing = tabObj as CommandTab;
-                    if (existing != null && string.Equals(existing.Name, TabName, StringComparison.OrdinalIgnoreCase))
+                    if (existing != null &&
+                        (string.Equals(existing.Name, TabName, StringComparison.OrdinalIgnoreCase) ||
+                         string.Equals(existing.Name, "Rray Tools", StringComparison.OrdinalIgnoreCase)))
                     {
                         try { commands.RemoveCommandTab(existing); } catch { }
                     }
@@ -277,16 +287,36 @@ namespace RrayTools
             catch { return null; }
         }
 
+        private object GetOrLoadAddin(string guid)
+        {
+            object target = GetAddin(guid);
+            if (target != null) return target;
+            string dllPath = GetAddinDllPath(guid);
+            if (!string.IsNullOrEmpty(dllPath) && File.Exists(dllPath))
+            {
+                try
+                {
+                    swApp.LoadAddIn(dllPath);
+                    target = GetAddin(guid);
+                }
+                catch (Exception ex)
+                {
+                    Log("LoadAddIn(" + dllPath + ") failed: " + ex.Message);
+                }
+            }
+            return target;
+        }
+
         private void Invoke(string guid, string toolName, string method)
         {
             try
             {
-                object target = GetAddin(guid);
+                object target = GetOrLoadAddin(guid);
                 if (target == null)
                 {
                     MessageBox.Show(
                         toolName + " is not currently enabled in SolidWorks. Enable it in Tools > Add-Ins.",
-                        "Rray Tools",
+                        "RRay Tools",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Information);
                     return;
@@ -320,10 +350,17 @@ namespace RrayTools
             }
         }
 
+        private int QueryLaunchEnable(string guid, string method)
+        {
+            object target = GetAddin(guid);
+            if (target == null) return IsAddinInstalled(guid) ? 1 : 0;
+            return QueryEnable(guid, method);
+        }
+
         // Public SolidWorks callbacks
 
         public void RunFft() { Invoke(FftGuid, "PDM", "ShowFastFeatureTree"); }
-        public int EnableFft() { return QueryEnable(FftGuid, "EnableFastFeatureTree"); }
+        public int EnableFft() { return QueryLaunchEnable(FftGuid, "EnableFastFeatureTree"); }
 
         public void RunFftWorkspace() { Invoke(FftGuid, "PDM", "ShowWorkspaceSetup"); }
         public int EnableFftWorkspace() { return QueryEnable(FftGuid, "EnableWorkspaceSetup"); }
@@ -347,18 +384,38 @@ namespace RrayTools
         public int EnableFftRunExports() { return QueryEnable(FftGuid, "EnableRunExports"); }
 
         public void RunAutoBom() { Invoke(AutoBomGuid, "BOM", "ShowAutoBom"); }
-        public int EnableAutoBom() { return QueryEnable(AutoBomGuid, "EnableAutoBom"); }
+        public int EnableAutoBom() { return QueryLaunchEnable(AutoBomGuid, "EnableAutoBom"); }
 
         public void RunAutoCutList() { Invoke(AutoCutListGuid, "CutList", "LabelCutList"); }
-        public int EnableAutoCutList() { return QueryEnable(AutoCutListGuid, "CanLabel"); }
+        public int EnableAutoCutList() { return QueryLaunchEnable(AutoCutListGuid, "CanLabel"); }
 
         public void RunAutoExport() { Invoke(AutoExportGuid, "Export", "OpenExport"); }
-        public int EnableAutoExport() { return QueryEnable(AutoExportGuid, "CanOpen"); }
+        public int EnableAutoExport() { return QueryLaunchEnable(AutoExportGuid, "CanOpen"); }
 
         public void RunDrawingEditor() { Invoke(DrawingEditorGuid, "Drawing", "ShowDrawingEditor"); }
-        public int EnableDrawingEditor() { return QueryEnable(DrawingEditorGuid, "EnableDrawingEditor"); }
+        public int EnableDrawingEditor() { return QueryLaunchEnable(DrawingEditorGuid, "EnableDrawingEditor"); }
 
         // Installation detection & icon strip generation
+
+        private static string GetAddinDllPath(string guid)
+        {
+            try
+            {
+                using (var clsidKey = Registry.ClassesRoot.OpenSubKey(@"CLSID\" + guid + @"\InprocServer32"))
+                {
+                    if (clsidKey == null) return null;
+                    var codeBase = clsidKey.GetValue("CodeBase") as string;
+                    if (string.IsNullOrEmpty(codeBase)) return null;
+                    return codeBase.StartsWith("file:///", StringComparison.OrdinalIgnoreCase)
+                        ? codeBase.Substring(8).Replace("%20", " ").Replace('/', '\\')
+                        : codeBase;
+                }
+            }
+            catch
+            {
+                return null;
+            }
+        }
 
         private static bool IsAddinInstalled(string guid)
         {
@@ -368,16 +425,8 @@ namespace RrayTools
                 {
                     if (addinKey == null) return false;
                 }
-                using (var clsidKey = Registry.ClassesRoot.OpenSubKey(@"CLSID\" + guid + @"\InprocServer32"))
-                {
-                    if (clsidKey == null) return false;
-                    var codeBase = clsidKey.GetValue("CodeBase") as string;
-                    if (string.IsNullOrEmpty(codeBase)) return false;
-                    string path = codeBase.StartsWith("file:///", StringComparison.OrdinalIgnoreCase)
-                        ? codeBase.Substring(8).Replace("%20", " ").Replace('/', '\\')
-                        : codeBase;
-                    return File.Exists(path);
-                }
+                string path = GetAddinDllPath(guid);
+                return !string.IsNullOrEmpty(path) && File.Exists(path);
             }
             catch
             {
