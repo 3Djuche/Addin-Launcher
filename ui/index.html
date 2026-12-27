@@ -3,14 +3,14 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Add-in Launcher</title>
+    <title>Rray Tools Launcher</title>
     <link rel="stylesheet" href="style.css">
     <script src="launcher.js" type="module"></script>
 </head>
 <body>
     <header>
         <img src="icons/launcher.png" alt="" width="28" height="28">
-        <h1>Add-in Launcher</h1>
+        <h1>Rray Tools Launcher</h1>
         <span id="checked" role="status"></span>
         <button id="check" type="button">Check for updates</button>
         <button id="update-all" type="button" class="primary" hidden>Update all</button>
@@ -53,6 +53,23 @@
             <div class="actions">
                 <button value="yes" class="primary"></button>
                 <button value="no" autofocus>Cancel</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="info">
+        <form method="dialog">
+            <div class="info-head">
+                <img alt="" width="48" height="48">
+                <div>
+                    <h2></h2>
+                    <p class="version"></p>
+                </div>
+            </div>
+            <p class="details"></p>
+            <p class="notes" hidden></p>
+            <div class="actions">
+                <button value="close" class="primary" autofocus>Close</button>
             </div>
         </form>
     </dialog>

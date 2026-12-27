@@ -91,11 +91,6 @@ article > :not(img, .about) { grid-column: 1 / -1; }
 article > .actions { align-self: end; }
 article > .error, article > .warning { user-select: text; overflow-wrap: anywhere; }
 
-/* Its icon is drawn in black, which would vanish on the dark background. */
-@media (prefers-color-scheme: dark) {
-    article[data-id="auto-bom"] img { padding: 6px; border-radius: 10px; background: #e4e4e4; }
-}
-
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 button {
     min-height: 32px;
@@ -147,3 +142,7 @@ dialog {
 dialog::backdrop { background: rgb(0 0 0 / .4); }
 dialog p { margin: 10px 0 18px; overflow-wrap: anywhere; }
 dialog .actions { justify-content: flex-end; }
+#info .info-head { display: flex; align-items: center; gap: 14px; }
+#info .info-head .version { margin: 2px 0 0; }
+#info .details { margin: 14px 0 12px; }
+#info .notes { margin: 0 0 16px; color: var(--muted); font-size: 13px; white-space: pre-wrap; }

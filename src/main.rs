@@ -1,6 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-// Add-in Launcher: installs, updates and removes the SolidWorks add-ins listed in apps.rs.
+// Rray Tools Launcher: installs, updates and removes the SolidWorks add-ins listed in apps.rs.
 
 mod apps;
 mod catalog;
@@ -75,7 +75,7 @@ fn describe(launcher: &Launcher) -> Value {
                 _ => false,
             };
             Some(json!({
-                "id": app.id, "name": app.name, "description": app.description,
+                "id": app.id, "name": app.name, "description": app.description, "details": app.details,
                 "installed": installed, "release": release, "update": update, "canOpen": can_open,
             }))
         })

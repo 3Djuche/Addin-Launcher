@@ -49,7 +49,7 @@ impl Catalog {
         let catalog: Catalog =
             serde_json::from_str(text).map_err(|error| format!("The list of versions couldn't be read: {error}"))?;
         if catalog.schema != 1 {
-            return Err("The list of versions needs a newer Add-in Launcher. Download it again from GitHub.".into());
+            return Err("The list of versions needs a newer Rray Tools Launcher. Download it again from GitHub.".into());
         }
         for release in catalog.apps.iter().map(|entry| &entry.release).chain(catalog.launcher.iter()) {
             release.check()?;
@@ -88,6 +88,7 @@ fn agent() -> ureq::Agent {
         .https_only(!cfg!(test))
         .timeout_connect(Some(Duration::from_secs(20)))
         .timeout_recv_response(Some(Duration::from_secs(30)))
+        .timeout_recv_body(Some(Duration::from_secs(60)))
         .tls_config(ureq::tls::TlsConfig::builder().root_certs(ureq::tls::RootCerts::PlatformVerifier).build())
         .build()
         .into()
@@ -109,7 +110,12 @@ pub fn fetch(saved: &Path) -> Result<Catalog, String> {
     if let Some(folder) = saved.parent() {
         let _ = std::fs::create_dir_all(folder);
     }
-    let _ = std::fs::write(saved, text);
+    let temp = saved.with_extension("json.tmp");
+    if std::fs::write(&temp, text).is_ok() {
+        if std::fs::rename(&temp, saved).is_err() {
+            let _ = std::fs::remove_file(&temp);
+        }
+    }
     Ok(catalog)
 }
 

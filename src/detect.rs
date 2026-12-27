@@ -39,7 +39,7 @@ struct Record {
 pub fn installed(app: &App) -> Option<Installed> {
     let record = match app.setup {
         Setup::Inno(id) => inno_record(id),
-        Setup::Msi(code) => msi_record(code),
+        Setup::Msi(code, default_folder) => msi_record(code, default_folder),
     };
     let loaded = addin_folder(app.addin);
     match record {
@@ -71,7 +71,7 @@ fn inno_record(id: &str) -> Option<Record> {
         .into_iter()
         .find_map(|root| RegKey::predef(root).open_subkey_with_flags(&path, KEY_READ | KEY_WOW64_64KEY).ok())?;
     let command: String = key.get_value("UninstallString").ok()?;
-    let program = PathBuf::from(command.trim().trim_matches('"'));
+    let program = uninstall_executable(&command)?;
     // What's left of an install whose files were deleted by hand isn't an install.
     if !program.is_file() {
         return None;
@@ -80,11 +80,24 @@ fn inno_record(id: &str) -> Option<Record> {
     Some(Record { version: key.get_value("DisplayVersion").ok()?, folder, uninstall: Uninstall::Inno(program) })
 }
 
+fn uninstall_executable(command: &str) -> Option<PathBuf> {
+    let trimmed = command.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    let exe = if let Some(rest) = trimmed.strip_prefix('"') {
+        rest.split('"').next()?
+    } else {
+        trimmed
+    };
+    (!exe.is_empty()).then(|| PathBuf::from(exe))
+}
+
 fn wide(text: &str) -> Vec<u16> {
     text.encode_utf16().chain([0]).collect()
 }
 
-fn msi_record(upgrade_code: &str) -> Option<Record> {
+fn msi_record(upgrade_code: &str, default_folder: Option<&str>) -> Option<Record> {
     let mut product = [0u16; 39];
     if unsafe { MsiEnumRelatedProductsW(wide(upgrade_code).as_ptr(), 0, 0, product.as_mut_ptr()) } != 0 {
         return None;
@@ -96,10 +109,9 @@ fn msi_record(upgrade_code: &str) -> Option<Record> {
         (code == 0 && length > 0).then(|| String::from_utf16_lossy(&buffer[..length as usize]))
     };
     let version = info("VersionString")?;
-    // The package doesn't record its folder, and always uses this one (INSTALLFOLDER in FastFeatureTree's Package.wxs).
-    let folder = info("InstallLocation")
-        .map(PathBuf::from)
-        .or_else(|| std::env::var_os("ProgramFiles").map(|root| PathBuf::from(root).join("FastFeatureTree")));
+    let folder = info("InstallLocation").map(PathBuf::from).or_else(|| {
+        default_folder.and_then(|name| std::env::var_os("ProgramFiles").map(|root| PathBuf::from(root).join(name)))
+    });
     Some(Record { version, folder, uninstall: Uninstall::Msi(String::from_utf16_lossy(&product[..38])) })
 }
 
@@ -160,6 +172,19 @@ mod tests {
     fn code_base_becomes_a_windows_path() {
         assert_eq!(code_base_path("file:///C:/Program Files/A%20B/x.DLL"), PathBuf::from(r"C:\Program Files\A B\x.DLL"));
         assert!(same_folder(Path::new(r"C:\Program Files\A\"), Path::new(r"c:\program files\a")));
+    }
+
+    #[test]
+    fn uninstall_executable_handles_quotes_and_args() {
+        assert_eq!(
+            uninstall_executable(r#""C:\Program Files\App\unins000.exe" /SILENT"#),
+            Some(PathBuf::from(r"C:\Program Files\App\unins000.exe"))
+        );
+        assert_eq!(
+            uninstall_executable(r"C:\App\unins000.exe"),
+            Some(PathBuf::from(r"C:\App\unins000.exe"))
+        );
+        assert_eq!(uninstall_executable("   "), None);
     }
 
     /// Prints what's found on this PC: cargo test this_pc -- --ignored --nocapture

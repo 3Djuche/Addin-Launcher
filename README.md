@@ -1,4 +1,4 @@
-# Add-in Launcher
+# Rray Tools Launcher
 
 One window that installs, updates, opens and uninstalls the 3Djuche SolidWorks add-ins. Modeled on
 [ArtCraft Launcher](https://github.com/storytold/craft-launcher); no code from it is used.
@@ -20,7 +20,7 @@ Downloads and setup logs are in `%LOCALAPPDATA%\AddinLauncher`.
 ## Releasing
 
 1. Raise the version of each add-in that changed. Without a new version number nobody is offered the update.
-2. Build its setup program: `Package.cmd` in Auto-Cut-List, Auto-Export, Auto BOM and Drawing-Editor, or
+2. Build its setup program: `Package.cmd` in CutList, Export, BOM and Drawing, or
    `scripts\Build-Installer.ps1 -ProductVersion 1.0.1` in FastFeatureTree.
 3. If the launcher changed, raise its version in `tauri.conf.json` and `Cargo.toml`, and run `scripts\Package.ps1`.
 4. Run `scripts\New-Release.ps1`. It collects the public add-ins in `release\<date>\`, stops if a published version's contents

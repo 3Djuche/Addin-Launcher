@@ -85,6 +85,7 @@ function makeCard(app) {
 
     if (app.canOpen) actions.append(button("Open", () => attempt(app.id, "open_app", { id: app.id })));
     actions.append(...change);
+    actions.append(button("Info", () => showInfo(app), "quiet"));
     if (app.installed) actions.append(button("Show folder", () => attempt(app.id, "show_folder", { id: app.id }), "quiet"));
     actions.hidden = !actions.hasChildNodes();
     return card;
@@ -111,11 +112,11 @@ function notices() {
     const lines = [];
     const update = state.launcherUpdate;
     if (working?.id === "launcher") {
-        lines.push(notice(`Downloading Add-in Launcher ${update.version} · ${working.percent}%`, cancelButton()));
+        lines.push(notice(`Downloading Rray Tools Launcher ${update?.version ?? ""} · ${working.percent}%`, cancelButton()));
     } else if (update) {
         const restart = button("Update and restart", updateLauncher);
         restart.disabled = working !== null;
-        lines.push(notice(errors.get("launcher") ?? `Add-in Launcher ${update.version} is available.`, restart));
+        lines.push(notice(errors.get("launcher") ?? `Rray Tools Launcher ${update.version} is available.`, restart));
     }
     if (state.solidworksOpen && !working) {
         lines.push(notice("SolidWorks is open. Close it to install, update or uninstall add-ins.", null, true));
@@ -149,7 +150,7 @@ function show() {
     element("check").disabled = checking || working !== null;
     const current = state.apps.some(app => app.installed?.version) && updates.length === 0;
     element("checked").textContent = checking ? "Checking…" : state.checked && current ? "Everything is up to date" : "";
-    element("version").textContent = `Add-in Launcher ${state.version}`;
+    element("version").textContent = `Rray Tools Launcher ${state.version}`;
 }
 
 let checkedOnce = false;
@@ -239,6 +240,20 @@ async function updateLauncher() {
     show();
 }
 
+function showInfo(app) {
+    const dialog = element("info");
+    const icon = dialog.querySelector("img");
+    icon.src = `icons/${app.id}.png`;
+    dialog.querySelector("h2").textContent = app.name;
+    dialog.querySelector(".version").textContent = versionText(app);
+    dialog.querySelector(".details").textContent = app.details || app.description;
+    const notes = dialog.querySelector(".notes");
+    const releaseNotes = app.release?.notes?.trim() ?? "";
+    notes.textContent = releaseNotes ? `Release notes (${app.release.version}): ${releaseNotes}` : "";
+    notes.hidden = !releaseNotes;
+    dialog.showModal();
+}
+
 function confirm(title, text, action) {
     const dialog = element("confirm");
     dialog.querySelector("h2").textContent = title;
@@ -250,7 +265,9 @@ function confirm(title, text, action) {
 }
 
 listen("progress", ({ payload }) => {
-    const samePhase = working?.id === payload.id && working.phase === payload.phase;
+    // Ignore stale or out-of-order events once the active job has finished or switched.
+    if (!working || working.id !== payload.id) return;
+    const samePhase = working.phase === payload.phase;
     working = payload;
     const card = document.querySelector(`article[data-id="${payload.id}"]`);
     // Only the numbers change while downloading, so the Cancel button isn't replaced under the pointer.

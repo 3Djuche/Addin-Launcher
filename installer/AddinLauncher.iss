@@ -2,7 +2,7 @@
 ; Built by scripts\Package.ps1 with Inno Setup 6. Package.ps1 passes the version: /DAppVersion=0.1.0
 ; It installs for the current user only, so installing and updating the launcher needs no administrator.
 
-#define AppName "Add-in Launcher"
+#define AppName "Rray Tools Launcher"
 #define RepoUrl "https://github.com/3Djuche/Addin-Launcher"
 
 [Setup]
@@ -15,7 +15,7 @@ AppPublisher=3Djuche
 AppPublisherURL={#RepoUrl}
 AppSupportURL={#RepoUrl}/issues
 AppUpdatesURL={#RepoUrl}/releases
-DefaultDirName={localappdata}\Programs\Add-in Launcher
+DefaultDirName={localappdata}\Programs\Rray Tools Launcher
 DisableProgramGroupPage=yes
 DisableDirPage=yes
 PrivilegesRequired=lowest
@@ -48,7 +48,7 @@ Name: "{autoprograms}\{#AppName}"; Filename: "{app}\addin-launcher.exe"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\addin-launcher.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\addin-launcher.exe"; Description: "Open Add-in Launcher"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\addin-launcher.exe"; Description: "Open Rray Tools Launcher"; Flags: postinstall nowait skipifsilent
 ; When the launcher updates itself it runs this setup silently and asks to be opened again.
 Filename: "{app}\addin-launcher.exe"; Flags: nowait; Check: Relaunch
 
@@ -82,7 +82,7 @@ begin
   if HasVersion(HKLM32, 'SOFTWARE\' + WebView2Client) or HasVersion(HKLM64, 'SOFTWARE\' + WebView2Client) or
       HasVersion(HKCU, 'Software\' + WebView2Client) then
     Exit;
-  if SuppressibleMsgBox('Add-in Launcher and the add-ins need the Microsoft Edge WebView2 Runtime, which isn''t installed on this PC.' + #13#10#13#10 +
+  if SuppressibleMsgBox('Rray Tools Launcher and the add-ins need the Microsoft Edge WebView2 Runtime, which isn''t installed on this PC.' + #13#10#13#10 +
       'Click Yes to open Microsoft''s download page, install the Evergreen Runtime, then run this setup again. ' +
       'Click No to install anyway.', mbConfirmation, MB_YESNO, IDNO) = IDYES then
   begin

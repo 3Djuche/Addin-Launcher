@@ -4,14 +4,16 @@
 pub enum Setup {
     /// An Inno Setup program. The value is its AppId, which names its entry in Windows' list of installed apps.
     Inno(&'static str),
-    /// A Windows Installer package. The value is its UpgradeCode, which stays the same across versions.
-    Msi(&'static str),
+    /// A Windows Installer package: UpgradeCode (stable across versions) and an optional fallback folder under
+    /// `%ProgramFiles%` when the package doesn't record `InstallLocation`.
+    Msi(&'static str, Option<&'static str>),
 }
 
 pub struct App {
     pub id: &'static str,
     pub name: &'static str,
     pub description: &'static str,
+    pub details: &'static str,
     pub setup: Setup,
     /// The add-in's COM class, which SolidWorks loads. Empty for something that isn't an add-in (used in tests).
     pub addin: &'static str,
@@ -22,16 +24,18 @@ pub struct App {
 pub const APPS: &[App] = &[
     App {
         id: "fast-feature-tree",
-        name: "Fast Feature Tree",
+        name: "FastFeatureTree",
         description: "Assembly trees, custom properties, renaming and vault",
-        setup: Setup::Msi("{E5AD1987-8FE1-4358-9CF1-967EC0F5A231}"),
+        details: "FastFeatureTree gives you a fast, standalone view of SolidWorks assembly trees so you can browse structure, edit custom properties in bulk, rename components safely, and work with vault files without digging through slow dialogs.",
+        setup: Setup::Msi("{E5AD1987-8FE1-4358-9CF1-967EC0F5A231}", Some("FastFeatureTree")),
         addin: "{00E5E9CC-820C-4391-AF06-C34E50728BCB}",
         program: Some("fft-ui.exe"),
     },
     App {
         id: "auto-cut-list",
-        name: "Auto Cut List",
+        name: "Auto Cutlist",
         description: "Fills in cut-list descriptions and lengths",
+        details: "Auto Cutlist runs inside SolidWorks to automatically populate weldment cut-list descriptions, lengths, and related properties so your drawings and BOMs stay accurate and consistent.",
         setup: Setup::Inno("{6168638E-E247-4554-AF07-E590D719956E}"),
         addin: "{B0B116CE-FAD5-4B33-9DB0-E1ED77E98884}",
         program: None,
@@ -40,14 +44,16 @@ pub const APPS: &[App] = &[
         id: "auto-export",
         name: "Auto Export",
         description: "Exports STEP files and flat patterns in one go",
+        details: "Auto Export runs inside SolidWorks to batch-export STEP models and sheet-metal flat patterns in one pass, saving repetitive manual export steps when preparing manufacturing packages.",
         setup: Setup::Inno("{852E4D09-52C9-4345-8D67-5F7DD0F25CA9}"),
         addin: "{1E64973B-2FDF-42A5-9976-1B3E2C715FC4}",
         program: None,
     },
     App {
         id: "auto-bom",
-        name: "Auto BOM",
+        name: "Auto Bom",
         description: "Creates, reviews and exports bills of materials",
+        details: "Auto Bom generates, reviews, and exports structured bills of materials from your SolidWorks assemblies, with a dedicated window for verifying quantities, properties, and formatting before release.",
         setup: Setup::Inno("{9548E545-6558-4C8C-9C59-419EFD0605A3}"),
         addin: "{E134806A-6834-451B-80E5-94CFA4967D88}",
         program: Some("auto-bom-window.exe"),
@@ -56,6 +62,7 @@ pub const APPS: &[App] = &[
         id: "drawing-editor",
         name: "Drawing Editor",
         description: "Checks, dimensions and lays out drawings",
+        details: "Drawing Editor runs inside SolidWorks to help check, dimension, and lay out engineering drawings more quickly and consistently.",
         setup: Setup::Inno("{6AEFF02D-D2C0-4198-9669-BF119F72ED82}"),
         addin: "{788F8B9D-DA8C-4E0E-A32E-2D132021818A}",
         program: None,

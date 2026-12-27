@@ -36,7 +36,7 @@ fn solidworks_closed(app: &App) -> Result<(), String> {
 /// Installs or updates one add-in.
 pub fn install(app: &App, release: &Release, cancel: &AtomicBool, mut step: impl FnMut(Step)) -> Result<(), String> {
     solidworks_closed(app)?;
-    let extension = if matches!(app.setup, Setup::Msi(_)) { "msi" } else { "exe" };
+    let extension = if matches!(app.setup, Setup::Msi(..)) { "msi" } else { "exe" };
     let file = make_folder("downloads")?.join(format!("{}-{}.{extension}", app.id, release.version));
     catalog::download(release, &file, cancel, |done| step(Step::Downloading(done)))?;
     step(Step::Installing);
@@ -52,7 +52,7 @@ fn run_setup(app: &App, release: &Release, file: &Path) -> Result<(), String> {
     let log = make_folder("logs")?.join(format!("{}.log", app.id));
     let code = match app.setup {
         Setup::Inno(_) => run(inno(file, &log))?,
-        Setup::Msi(_) => run(msi("/i", file.as_os_str(), &log))?,
+        Setup::Msi(..) => run(msi("/i", file.as_os_str(), &log))?,
     };
     drop(locked);
     outcome(&app.setup, code, &log)?;
@@ -91,11 +91,11 @@ fn run(mut command: Command) -> Result<i32, String> {
 
 fn outcome(setup: &Setup, code: i32, log: &Path) -> Result<(), String> {
     match (setup, code) {
-        (_, 0) | (Setup::Msi(_), 3010 | 1641) => Ok(()),
-        (Setup::Inno(_), 2 | 5) | (Setup::Msi(_), 1602) => {
+        (_, 0) | (Setup::Msi(..), 3010 | 1641) => Ok(()),
+        (Setup::Inno(_), 2 | 5) | (Setup::Msi(..), 1602) => {
             Err("Permission wasn't given, or setup was cancelled. Nothing was changed.".into())
         }
-        (Setup::Msi(_), 1618) => Err("Another installation is running. Wait for it to finish and try again.".into()),
+        (Setup::Msi(..), 1618) => Err("Another installation is running. Wait for it to finish and try again.".into()),
         // Inno Setup gives 1 both when permission is refused and when it can't begin.
         (Setup::Inno(_), 1) => Err("Setup didn't start. Click Yes when Windows asks for permission, and make sure SolidWorks is closed.".into()),
         _ => Err(format!("Setup failed (code {code}). Details: {}", log.display())),
@@ -128,11 +128,14 @@ pub fn uninstall(app: &App) -> Result<(), String> {
 pub fn update_launcher(release: &Release, cancel: &AtomicBool, progress: impl FnMut(u64)) -> Result<(), String> {
     let file = make_folder("downloads")?.join(format!("launcher-{}.exe", release.version));
     catalog::download(release, &file, cancel, progress)?;
+    // Verify and lock the file across spawn so it can't be swapped before Windows starts it.
+    let locked = catalog::lock(release, &file)?;
     let log = make_folder("logs")?.join("launcher.log");
     let mut command = inno(&file, &log);
     command.arg("/RELAUNCH=1");
-    command.spawn().map_err(|error| format!("The update couldn't start: {error}"))?;
-    Ok(())
+    let result = command.spawn().map(|_| ()).map_err(|error| format!("The update couldn't start: {error}"));
+    drop(locked);
+    result
 }
 
 /// Clears setup programs left from an earlier run, such as the launcher's own update.

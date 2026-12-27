@@ -10,6 +10,7 @@ const FIXTURE: App = App {
     id: "launcher-test",
     name: "Launcher test",
     description: "",
+    details: "",
     setup: Setup::Inno("{A060D023-C943-4B87-AF4A-68580601182C}"),
     addin: "",
     program: None,

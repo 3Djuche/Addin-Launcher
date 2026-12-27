@@ -16,11 +16,11 @@ $address = 'https://github.com/3Djuche/Addin-Launcher/releases'
 
 $sources = @(
     @{ id = 'launcher';          files = 'Addin-Launcher\build\AddinLauncher-setup-*.exe' }
-    @{ id = 'fast-feature-tree'; repository = 'FastFeatureTree'; files = 'FastFeatureTree\installer\bin\Release\FastFeatureTree.msi' }
-    @{ id = 'auto-cut-list';     repository = 'Auto-Cut-List'; files = 'Auto-Cut-List\build\AutoCutList-setup-*.exe' }
-    @{ id = 'auto-export';       repository = 'Auto-Export'; files = 'Auto-Export\build\AutoExport-setup-*.exe' }
-    @{ id = 'auto-bom';          repository = 'AutoBOM'; files = 'Auto BOM\build\AutoBom-setup-*.exe' }
-    @{ id = 'drawing-editor';    repository = 'Drawing-Editor'; files = 'Drawing-Editor\artifacts\DrawingEditor-setup-*.exe' }
+    @{ id = 'fast-feature-tree'; repository = 'FastFeatureTree'; files = 'PDM\installer\bin\Release\FastFeatureTree.msi' }
+    @{ id = 'auto-cut-list';     repository = 'CutList'; files = 'CutList\build\AutoCutList-setup-*.exe' }
+    @{ id = 'auto-export';       repository = 'Export'; files = 'Export\build\AutoExport-setup-*.exe' }
+    @{ id = 'auto-bom';          repository = 'BOM'; files = 'BOM\build\AutoBom-setup-*.exe' }
+    @{ id = 'drawing-editor';    repository = 'Drawing'; files = 'Drawing\artifacts\DrawingEditor-setup-*.exe' }
 )
 
 function Get-MsiVersion([string]$Path) {
@@ -56,7 +56,9 @@ $sources = foreach ($source in $sources) {
 # What's published now. A changed setup program under an old version number would never reach anyone.
 $published = $null
 try {
-    $published = (New-Object Net.WebClient).DownloadString("$address/latest/download/catalog.json") | ConvertFrom-Json
+    $catalogClient = New-Object Net.WebClient
+    $catalogClient.Headers.Add('User-Agent', 'release-script')
+    $published = $catalogClient.DownloadString("$address/latest/download/catalog.json") | ConvertFrom-Json
 } catch [Net.WebException] {
     if ($_.Exception.Response.StatusCode -ne 404) { throw }
     Write-Host 'Nothing is published yet, so there is no earlier release to compare with.'
