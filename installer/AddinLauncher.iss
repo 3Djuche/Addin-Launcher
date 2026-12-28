@@ -2,7 +2,7 @@
 ; Built by scripts\Package.ps1 with Inno Setup 6. Package.ps1 passes the version: /DAppVersion=0.1.0
 ; It installs for the current user only, so installing and updating the launcher needs no administrator.
 
-#define AppName "Rray Tools Launcher"
+#define AppName "RRay Tools Launcher"
 #define RepoUrl "https://github.com/3Djuche/Addin-Launcher"
 
 [Setup]
@@ -15,7 +15,7 @@ AppPublisher=3Djuche
 AppPublisherURL={#RepoUrl}
 AppSupportURL={#RepoUrl}/issues
 AppUpdatesURL={#RepoUrl}/releases
-DefaultDirName={localappdata}\Programs\Rray Tools Launcher
+DefaultDirName={localappdata}\Programs\RRay Tools Launcher
 DisableProgramGroupPage=yes
 DisableDirPage=yes
 PrivilegesRequired=lowest
@@ -24,7 +24,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 WizardStyle=modern
 SetupIconFile=..\icons\icon.ico
-UninstallDisplayIcon={app}\addin-launcher.exe
+UninstallDisplayIcon={app}\rray-tools.exe
 OutputDir=..\build
 OutputBaseFilename=AddinLauncher-setup-{#AppVersion}
 Compression=lzma2
@@ -38,22 +38,27 @@ VersionInfoProductName={#AppName}
 [Tasks]
 Name: "desktopicon"; Description: "Add a desktop shortcut"; Flags: unchecked
 
+[InstallDelete]
+Type: files; Name: "{app}\addin-launcher.exe"
+
 [Files]
-Source: "..\target\release\addin-launcher.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\target\release\rray-tools.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE-MIT"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE-APACHE"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\{#AppName}"; Filename: "{app}\addin-launcher.exe"
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\addin-launcher.exe"; Tasks: desktopicon
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\rray-tools.exe"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\rray-tools.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\addin-launcher.exe"; Description: "Open Rray Tools Launcher"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\rray-tools.exe"; Description: "Open RRay Tools Launcher"; Flags: postinstall nowait skipifsilent
 ; When the launcher updates itself it runs this setup silently and asks to be opened again.
-Filename: "{app}\addin-launcher.exe"; Flags: nowait; Check: Relaunch
+Filename: "{app}\rray-tools.exe"; Flags: nowait; Check: Relaunch
 
 [UninstallDelete]
 ; Setup logs and leftover downloads. The add-ins themselves stay installed.
+Type: filesandordirs; Name: "{localappdata}\RRay\Tools"
+Type: filesandordirs; Name: "{localappdata}\com.rray.tools"
 Type: filesandordirs; Name: "{localappdata}\AddinLauncher"
 Type: filesandordirs; Name: "{localappdata}\com.3djuche.addin-launcher"
 
@@ -82,7 +87,7 @@ begin
   if HasVersion(HKLM32, 'SOFTWARE\' + WebView2Client) or HasVersion(HKLM64, 'SOFTWARE\' + WebView2Client) or
       HasVersion(HKCU, 'Software\' + WebView2Client) then
     Exit;
-  if SuppressibleMsgBox('Rray Tools Launcher and the add-ins need the Microsoft Edge WebView2 Runtime, which isn''t installed on this PC.' + #13#10#13#10 +
+  if SuppressibleMsgBox('RRay Tools Launcher and the add-ins need the Microsoft Edge WebView2 Runtime, which isn''t installed on this PC.' + #13#10#13#10 +
       'Click Yes to open Microsoft''s download page, install the Evergreen Runtime, then run this setup again. ' +
       'Click No to install anyway.', mbConfirmation, MB_YESNO, IDNO) = IDYES then
   begin

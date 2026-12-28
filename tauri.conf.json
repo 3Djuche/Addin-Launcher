@@ -1,13 +1,13 @@
 {
-  "productName": "Rray Tools Launcher",
+  "productName": "RRay Tools Launcher",
   "version": "0.1.0",
-  "identifier": "com.3djuche.addin-launcher",
+  "identifier": "com.rray.tools",
   "build": { "frontendDist": "ui" },
   "app": {
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "Rray Tools Launcher",
+        "title": "RRay Tools Launcher",
         "width": 980,
         "height": 720,
         "minWidth": 560,

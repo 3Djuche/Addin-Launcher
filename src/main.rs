@@ -1,6 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-// Rray Tools Launcher: installs, updates and removes the SolidWorks add-ins listed in apps.rs.
+// RRay Tools Launcher: installs, updates and removes the SolidWorks add-ins listed in apps.rs.
 
 mod apps;
 mod catalog;

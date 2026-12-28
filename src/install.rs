@@ -23,7 +23,26 @@ fn make_folder(name: &str) -> Result<PathBuf, String> {
 
 pub fn data_folder() -> PathBuf {
     let root = std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir);
-    root.join(if cfg!(test) { "AddinLauncher-test" } else { "AddinLauncher" })
+    if cfg!(test) {
+        return root.join("RRay").join("Tools-test");
+    }
+    let target = root.join("RRay").join("Tools");
+    if !target.exists() {
+        let legacy = root.join("AddinLauncher");
+        if legacy.exists() {
+            let _ = std::fs::create_dir_all(&target);
+            if let Ok(entries) = std::fs::read_dir(&legacy) {
+                for entry in entries.flatten() {
+                    let from = entry.path();
+                    let to = target.join(entry.file_name());
+                    if from.is_file() && !to.exists() {
+                        let _ = std::fs::copy(&from, &to);
+                    }
+                }
+            }
+        }
+    }
+    target
 }
 
 fn solidworks_closed(app: &App) -> Result<(), String> {

@@ -112,11 +112,11 @@ function notices() {
     const lines = [];
     const update = state.launcherUpdate;
     if (working?.id === "launcher") {
-        lines.push(notice(`Downloading Rray Tools Launcher ${update?.version ?? ""} · ${working.percent}%`, cancelButton()));
+        lines.push(notice(`Downloading RRay Tools Launcher ${update?.version ?? ""} · ${working.percent}%`, cancelButton()));
     } else if (update) {
         const restart = button("Update and restart", updateLauncher);
         restart.disabled = working !== null;
-        lines.push(notice(errors.get("launcher") ?? `Rray Tools Launcher ${update.version} is available.`, restart));
+        lines.push(notice(errors.get("launcher") ?? `RRay Tools Launcher ${update.version} is available.`, restart));
     }
     if (state.solidworksOpen && !working) {
         lines.push(notice("SolidWorks is open. Close it to install, update or uninstall add-ins.", null, true));

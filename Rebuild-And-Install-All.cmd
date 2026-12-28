@@ -12,7 +12,7 @@ set "LAUNCHER_ROOT=%~dp0"
 for %%I in ("%~dp0..") do set "REPOS=%%~fI"
 
 echo ============================================================
-echo  Rray Tools - Rebuild and Reinstall All SolidWorks Add-ins
+echo  RRay Tools - Rebuild and Reinstall All SolidWorks Add-ins
 echo ============================================================
 
 rem Ensure SolidWorks is closed before compiling or registering DLLs.
@@ -25,7 +25,7 @@ if not errorlevel 1 (
 )
 
 echo.
-echo [1/6] Building and registering Rray Tools Host Add-in...
+echo [1/6] Building and registering RRay Tools Host Add-in...
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%LAUNCHER_ROOT%scripts\Build-SwAddin.ps1" -Register
 if errorlevel 1 goto :fail
 

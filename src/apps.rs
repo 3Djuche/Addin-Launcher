@@ -11,6 +11,7 @@ pub enum Setup {
 
 pub struct App {
     pub id: &'static str,
+    pub legacy_id: &'static str,
     pub name: &'static str,
     pub description: &'static str,
     pub details: &'static str,
@@ -23,16 +24,18 @@ pub struct App {
 
 pub const APPS: &[App] = &[
     App {
-        id: "fast-feature-tree",
+        id: "pdm",
+        legacy_id: "fast-feature-tree",
         name: "PDM",
         description: "Assembly trees, custom properties, renaming and vault",
         details: "PDM gives you a fast, standalone view of SolidWorks assembly trees so you can browse structure, edit custom properties in bulk, rename components safely, and work with vault files without digging through slow dialogs.",
         setup: Setup::Msi("{E5AD1987-8FE1-4358-9CF1-967EC0F5A231}", Some("FastFeatureTree")),
         addin: "{00E5E9CC-820C-4391-AF06-C34E50728BCB}",
-        program: Some("fft-ui.exe"),
+        program: Some("rray-pdm.exe"),
     },
     App {
-        id: "auto-cut-list",
+        id: "cutlist",
+        legacy_id: "auto-cut-list",
         name: "CutList",
         description: "Fills in cut-list descriptions and lengths",
         details: "CutList runs inside SolidWorks to automatically populate weldment cut-list descriptions, lengths, and related properties so your drawings and BOMs stay accurate and consistent.",
@@ -41,7 +44,8 @@ pub const APPS: &[App] = &[
         program: None,
     },
     App {
-        id: "auto-export",
+        id: "export",
+        legacy_id: "auto-export",
         name: "Export",
         description: "Exports STEP files and flat patterns in one go",
         details: "Export runs inside SolidWorks to batch-export STEP models and sheet-metal flat patterns in one pass, saving repetitive manual export steps when preparing manufacturing packages.",
@@ -50,16 +54,18 @@ pub const APPS: &[App] = &[
         program: None,
     },
     App {
-        id: "auto-bom",
+        id: "bom",
+        legacy_id: "auto-bom",
         name: "BOM",
         description: "Creates, reviews and exports bills of materials",
         details: "BOM generates, reviews, and exports structured bills of materials from your SolidWorks assemblies, with a dedicated window for verifying quantities, properties, and formatting before release.",
         setup: Setup::Inno("{9548E545-6558-4C8C-9C59-419EFD0605A3}"),
         addin: "{E134806A-6834-451B-80E5-94CFA4967D88}",
-        program: Some("auto-bom-window.exe"),
+        program: Some("rray-bom.exe"),
     },
     App {
-        id: "drawing-editor",
+        id: "drawing",
+        legacy_id: "drawing-editor",
         name: "Drawing",
         description: "Checks, dimensions and lays out drawings",
         details: "Drawing runs inside SolidWorks to help check, dimension, and lay out engineering drawings more quickly and consistently.",
@@ -70,5 +76,5 @@ pub const APPS: &[App] = &[
 ];
 
 pub fn find(id: &str) -> Option<&'static App> {
-    APPS.iter().find(|app| app.id == id)
+    APPS.iter().find(|app| app.id == id || app.legacy_id == id)
 }

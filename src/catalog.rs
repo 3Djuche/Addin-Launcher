@@ -42,14 +42,18 @@ pub struct Catalog {
 
 impl Catalog {
     pub fn release(&self, id: &str) -> Option<&Release> {
-        self.apps.iter().find(|entry| entry.id == id).map(|entry| &entry.release)
+        let legacy = crate::apps::find(id).map(|app| app.legacy_id);
+        self.apps
+            .iter()
+            .find(|entry| entry.id == id || legacy == Some(entry.id.as_str()))
+            .map(|entry| &entry.release)
     }
 
     pub fn parse(text: &str) -> Result<Catalog, String> {
         let catalog: Catalog =
             serde_json::from_str(text).map_err(|error| format!("The list of versions couldn't be read: {error}"))?;
         if catalog.schema != 1 {
-            return Err("The list of versions needs a newer Rray Tools Launcher. Download it again from GitHub.".into());
+            return Err("The list of versions needs a newer RRay Tools Launcher. Download it again from GitHub.".into());
         }
         for release in catalog.apps.iter().map(|entry| &entry.release).chain(catalog.launcher.iter()) {
             release.check()?;

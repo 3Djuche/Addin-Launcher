@@ -8,6 +8,7 @@ use std::net::TcpListener;
 
 const FIXTURE: App = App {
     id: "launcher-test",
+    legacy_id: "",
     name: "Launcher test",
     description: "",
     details: "",

@@ -14,41 +14,41 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 [assembly: ComVisible(false)]
-[assembly: AssemblyTitle("Rray Tools")]
+[assembly: AssemblyTitle("RRay Tools")]
 [assembly: AssemblyVersion("0.1.0.0")]
 
-namespace RrayTools
+namespace RRay.Tools
 {
     /// <summary>
-    /// Single SolidWorks UI host add-in that owns the shared "Rray Tools" CommandManager tab
-    /// (cleanly sectioned) and the shared "Tools > Rray Tools" submenu, dispatching clicks to
-    /// whichever Rray Tools add-ins are installed and loaded.
+    /// Single SolidWorks UI host add-in that owns the shared "RRay Tools" CommandManager tab
+    /// (cleanly sectioned) and the shared "Tools > RRay Tools" submenu, dispatching clicks to
+    /// whichever RRay Tools add-ins are installed and loaded.
     /// </summary>
     [ComVisible(true)]
     [Guid(AddinId)]
-    [ProgId("RrayTools.Addin")]
+    [ProgId("RRay.Tools.Addin")]
     [ClassInterface(ClassInterfaceType.AutoDispatch)]
     public sealed class SwAddin : ISwAddin
     {
         public const string AddinId = "7D4C8E32-4B9A-4D21-9E5F-2A7C1E6B8F41";
-        private const int CommandGroupId = 681204;
+        private const int CommandGroupId = 681205;
         private const string TabName = "RRay Tools";
 
-        private const string FftGuid = "{00E5E9CC-820C-4391-AF06-C34E50728BCB}";
-        private const string AutoBomGuid = "{E134806A-6834-451B-80E5-94CFA4967D88}";
-        private const string AutoCutListGuid = "{B0B116CE-FAD5-4B33-9DB0-E1ED77E98884}";
-        private const string AutoExportGuid = "{1E64973B-2FDF-42A5-9976-1B3E2C715FC4}";
-        private const string DrawingEditorGuid = "{788F8B9D-DA8C-4E0E-A32E-2D132021818A}";
+        private const string PdmGuid = "{00E5E9CC-820C-4391-AF06-C34E50728BCB}";
+        private const string BomGuid = "{E134806A-6834-451B-80E5-94CFA4967D88}";
+        private const string CutListGuid = "{B0B116CE-FAD5-4B33-9DB0-E1ED77E98884}";
+        private const string ExportGuid = "{1E64973B-2FDF-42A5-9976-1B3E2C715FC4}";
+        private const string DrawingGuid = "{788F8B9D-DA8C-4E0E-A32E-2D132021818A}";
 
         private static readonly int[] IconSizes = { 20, 32, 40, 64, 96, 128 };
         private static readonly string[] IconResources =
         {
-            "RrayTools.fast-feature-tree.png",
-            "RrayTools.auto-bom.png",
-            "RrayTools.auto-cut-list.png",
-            "RrayTools.auto-export.png",
-            "RrayTools.drawing-editor.png",
-            "RrayTools.launcher.png"
+            "RRay.Tools.pdm.png",
+            "RRay.Tools.bom.png",
+            "RRay.Tools.cutlist.png",
+            "RRay.Tools.export.png",
+            "RRay.Tools.drawing.png",
+            "RRay.Tools.launcher.png"
         };
 
         private ISldWorks swApp;
@@ -132,19 +132,19 @@ namespace RrayTools
 
         private void BuildCommandsAndTabs()
         {
-            bool hasFft = IsAddinInstalled(FftGuid);
-            bool hasBom = IsAddinInstalled(AutoBomGuid);
-            bool hasCutList = IsAddinInstalled(AutoCutListGuid);
-            bool hasExport = IsAddinInstalled(AutoExportGuid);
-            bool hasDrawing = IsAddinInstalled(DrawingEditorGuid);
+            bool hasPdm = IsAddinInstalled(PdmGuid);
+            bool hasBom = IsAddinInstalled(BomGuid);
+            bool hasCutList = IsAddinInstalled(CutListGuid);
+            bool hasExport = IsAddinInstalled(ExportGuid);
+            bool hasDrawing = IsAddinInstalled(DrawingGuid);
 
-            Log(string.Format("BuildCommandsAndTabs: PDM={0} BOM={1} CutList={2} Export={3} Drawing={4}", hasFft, hasBom, hasCutList, hasExport, hasDrawing));
+            Log(string.Format("BuildCommandsAndTabs: PDM={0} BOM={1} CutList={2} Export={3} Drawing={4}", hasPdm, hasBom, hasCutList, hasExport, hasDrawing));
 
-            if (!hasFft && !hasBom && !hasCutList && !hasExport && !hasDrawing)
+            if (!hasPdm && !hasBom && !hasCutList && !hasExport && !hasDrawing)
                 return;
 
             // Remove any prior cached command groups so SolidWorks always builds the full menu & tab fresh.
-            foreach (int oldId in new[] { 681200, 681201, 681202, 681203, CommandGroupId })
+            foreach (int oldId in new[] { 681200, 681201, 681202, 681203, 681204, CommandGroupId })
             {
                 try { commands.RemoveCommandGroup2(oldId, true); } catch { }
             }
@@ -183,28 +183,28 @@ namespace RrayTools
             int idxWriteVault = -1, idxRefUpdates = -1, idxRunExports = -1;
 
             // Main tools
-            if (hasFft)
-                idxFft = group.AddCommandItem2("PDM", -1, "Open PDM", "PDM", 0, "RunFft", "EnableFft", 1, itemType);
+            if (hasPdm)
+                idxFft = group.AddCommandItem2("PDM", -1, "Open PDM", "PDM", 0, "RunPdm", "EnablePdm", 1, itemType);
             if (hasBom)
-                idxBom = group.AddCommandItem2("BOM", -1, "Open BOM", "BOM", 1, "RunAutoBom", "EnableAutoBom", 2, itemType);
+                idxBom = group.AddCommandItem2("BOM", -1, "Open BOM", "BOM", 1, "RunBom", "EnableBom", 2, itemType);
             if (hasCutList)
-                idxCutList = group.AddCommandItem2("CutList", -1, "Label cut-list items", "CutList", 2, "RunAutoCutList", "EnableAutoCutList", 3, itemType);
+                idxCutList = group.AddCommandItem2("CutList", -1, "Label cut-list items", "CutList", 2, "RunCutList", "EnableCutList", 3, itemType);
             if (hasExport)
-                idxExport = group.AddCommandItem2("Export", -1, "Export STEP files and flat patterns", "Export", 3, "RunAutoExport", "EnableAutoExport", 4, itemType);
+                idxExport = group.AddCommandItem2("Export", -1, "Export STEP files and flat patterns", "Export", 3, "RunExport", "EnableExport", 4, itemType);
             if (hasDrawing)
-                idxDrawing = group.AddCommandItem2("Drawing", -1, "Open Drawing", "Drawing", 4, "RunDrawingEditor", "EnableDrawingEditor", 5, itemType);
+                idxDrawing = group.AddCommandItem2("Drawing", -1, "Open Drawing", "Drawing", 4, "RunDrawing", "EnableDrawing", 5, itemType);
 
-            // FastFeatureTree vault & workspace commands (separated in menu with a spacer)
-            if (hasFft)
+            // PDM vault & workspace commands (separated in menu with a spacer)
+            if (hasPdm)
             {
                 group.AddSpacer2(-1, (int)swCommandItemType_e.swMenuItem);
-                idxWorkspace = group.AddCommandItem2("Workspace Setup", -1, "Configure managed workspace", "Workspace Setup", 0, "RunFftWorkspace", "EnableFftWorkspace", 10, itemType);
-                idxCheckOut = group.AddCommandItem2("Check Out for Editing", -1, "Check out the active vault file", "Check Out for Editing", 0, "RunFftCheckOut", "EnableFftCheckOut", 11, itemType);
-                idxCheckIn = group.AddCommandItem2("Check In", -1, "Check in the active vault file", "Check In", 0, "RunFftCheckIn", "EnableFftCheckIn", 12, itemType);
-                idxCancelCheckout = group.AddCommandItem2("Cancel Checkout", -1, "Cancel checkout of the active vault file", "Cancel Checkout", 0, "RunFftCancelCheckout", "EnableFftCancelCheckout", 13, itemType);
-                idxWriteVault = group.AddCommandItem2("Write Vault Values", -1, "Write pending vault values to the active file", "Write Vault Values", 0, "RunFftWriteVault", "EnableFftWriteVault", 14, itemType);
-                idxRefUpdates = group.AddCommandItem2("Reference Updates", -1, "Repoint renamed or moved vault references", "Reference Updates", 0, "RunFftRefUpdates", "EnableFftRefUpdates", 15, itemType);
-                idxRunExports = group.AddCommandItem2("Run Exports", -1, "Run pending vault exports", "Run Exports", 0, "RunFftRunExports", "EnableFftRunExports", 16, itemType);
+                idxWorkspace = group.AddCommandItem2("Workspace Setup", -1, "Configure managed workspace", "Workspace Setup", 0, "RunPdmWorkspace", "EnablePdmWorkspace", 10, itemType);
+                idxCheckOut = group.AddCommandItem2("Check Out for Editing", -1, "Check out the active vault file", "Check Out for Editing", 0, "RunPdmCheckOut", "EnablePdmCheckOut", 11, itemType);
+                idxCheckIn = group.AddCommandItem2("Check In", -1, "Check in the active vault file", "Check In", 0, "RunPdmCheckIn", "EnablePdmCheckIn", 12, itemType);
+                idxCancelCheckout = group.AddCommandItem2("Cancel Checkout", -1, "Cancel checkout of the active vault file", "Cancel Checkout", 0, "RunPdmCancelCheckout", "EnablePdmCancelCheckout", 13, itemType);
+                idxWriteVault = group.AddCommandItem2("Write Vault Values", -1, "Write pending vault values to the active file", "Write Vault Values", 0, "RunPdmWriteVault", "EnablePdmWriteVault", 14, itemType);
+                idxRefUpdates = group.AddCommandItem2("Reference Updates", -1, "Repoint renamed or moved vault references", "Reference Updates", 0, "RunPdmRefUpdates", "EnablePdmRefUpdates", 15, itemType);
+                idxRunExports = group.AddCommandItem2("Run Exports", -1, "Run pending vault exports", "Run Exports", 0, "RunPdmRunExports", "EnablePdmRunExports", 16, itemType);
             }
 
             if (!group.Activate())
@@ -336,41 +336,41 @@ namespace RrayTools
 
         // Public SolidWorks callbacks
 
-        public void RunFft() { Invoke(FftGuid, "PDM", "ShowFastFeatureTree"); }
-        public int EnableFft() { return QueryEnable(FftGuid, "EnableFastFeatureTree"); }
+        public void RunPdm() { Invoke(PdmGuid, "PDM", "ShowPdm"); }
+        public int EnablePdm() { return QueryEnable(PdmGuid, "EnablePdm"); }
 
-        public void RunFftWorkspace() { Invoke(FftGuid, "PDM", "ShowWorkspaceSetup"); }
-        public int EnableFftWorkspace() { return QueryEnable(FftGuid, "EnableWorkspaceSetup"); }
+        public void RunPdmWorkspace() { Invoke(PdmGuid, "PDM", "ShowWorkspaceSetup"); }
+        public int EnablePdmWorkspace() { return QueryEnable(PdmGuid, "EnableWorkspaceSetup"); }
 
-        public void RunFftCheckOut() { Invoke(FftGuid, "PDM", "CheckOutActiveDocument"); }
-        public int EnableFftCheckOut() { return QueryEnable(FftGuid, "EnableCheckOutActiveDocument"); }
+        public void RunPdmCheckOut() { Invoke(PdmGuid, "PDM", "CheckOutActiveDocument"); }
+        public int EnablePdmCheckOut() { return QueryEnable(PdmGuid, "EnableCheckOutActiveDocument"); }
 
-        public void RunFftCheckIn() { Invoke(FftGuid, "PDM", "CheckInActiveDocument"); }
-        public int EnableFftCheckIn() { return QueryEnable(FftGuid, "EnableCheckInActiveDocument"); }
+        public void RunPdmCheckIn() { Invoke(PdmGuid, "PDM", "CheckInActiveDocument"); }
+        public int EnablePdmCheckIn() { return QueryEnable(PdmGuid, "EnableCheckInActiveDocument"); }
 
-        public void RunFftCancelCheckout() { Invoke(FftGuid, "PDM", "CancelCheckoutActiveDocument"); }
-        public int EnableFftCancelCheckout() { return QueryEnable(FftGuid, "EnableCancelCheckoutActiveDocument"); }
+        public void RunPdmCancelCheckout() { Invoke(PdmGuid, "PDM", "CancelCheckoutActiveDocument"); }
+        public int EnablePdmCancelCheckout() { return QueryEnable(PdmGuid, "EnableCancelCheckoutActiveDocument"); }
 
-        public void RunFftWriteVault() { Invoke(FftGuid, "PDM", "WriteVaultValuesActiveDocument"); }
-        public int EnableFftWriteVault() { return QueryEnable(FftGuid, "EnableWriteVaultValuesActiveDocument"); }
+        public void RunPdmWriteVault() { Invoke(PdmGuid, "PDM", "WriteVaultValuesActiveDocument"); }
+        public int EnablePdmWriteVault() { return QueryEnable(PdmGuid, "EnableWriteVaultValuesActiveDocument"); }
 
-        public void RunFftRefUpdates() { Invoke(FftGuid, "PDM", "MakeReferenceUpdates"); }
-        public int EnableFftRefUpdates() { return QueryEnable(FftGuid, "EnableMakeReferenceUpdates"); }
+        public void RunPdmRefUpdates() { Invoke(PdmGuid, "PDM", "MakeReferenceUpdates"); }
+        public int EnablePdmRefUpdates() { return QueryEnable(PdmGuid, "EnableMakeReferenceUpdates"); }
 
-        public void RunFftRunExports() { Invoke(FftGuid, "PDM", "RunExports"); }
-        public int EnableFftRunExports() { return QueryEnable(FftGuid, "EnableRunExports"); }
+        public void RunPdmRunExports() { Invoke(PdmGuid, "PDM", "RunExports"); }
+        public int EnablePdmRunExports() { return QueryEnable(PdmGuid, "EnableRunExports"); }
 
-        public void RunAutoBom() { Invoke(AutoBomGuid, "BOM", "ShowAutoBom"); }
-        public int EnableAutoBom() { return QueryEnable(AutoBomGuid, "EnableAutoBom"); }
+        public void RunBom() { Invoke(BomGuid, "BOM", "ShowBom"); }
+        public int EnableBom() { return QueryEnable(BomGuid, "EnableBom"); }
 
-        public void RunAutoCutList() { Invoke(AutoCutListGuid, "CutList", "LabelCutList"); }
-        public int EnableAutoCutList() { return QueryEnable(AutoCutListGuid, "CanLabel"); }
+        public void RunCutList() { Invoke(CutListGuid, "CutList", "LabelCutList"); }
+        public int EnableCutList() { return QueryEnable(CutListGuid, "CanLabel"); }
 
-        public void RunAutoExport() { Invoke(AutoExportGuid, "Export", "OpenExport"); }
-        public int EnableAutoExport() { return QueryEnable(AutoExportGuid, "CanOpen"); }
+        public void RunExport() { Invoke(ExportGuid, "Export", "OpenExport"); }
+        public int EnableExport() { return QueryEnable(ExportGuid, "CanOpen"); }
 
-        public void RunDrawingEditor() { Invoke(DrawingEditorGuid, "Drawing", "ShowDrawingEditor"); }
-        public int EnableDrawingEditor() { return QueryEnable(DrawingEditorGuid, "EnableDrawingEditor"); }
+        public void RunDrawing() { Invoke(DrawingGuid, "Drawing", "ShowDrawing"); }
+        public int EnableDrawing() { return QueryEnable(DrawingGuid, "EnableDrawing"); }
 
         // Installation detection & icon strip generation
 
@@ -415,7 +415,7 @@ namespace RrayTools
         {
             try
             {
-                string dir = Path.Combine(Path.GetTempPath(), "RrayTools", "Icons");
+                string dir = Path.Combine(Path.GetTempPath(), "RRay", "Tools", "Icons");
                 Directory.CreateDirectory(dir);
                 var assembly = typeof(SwAddin).Assembly;
                 var sources = new List<Image>();
@@ -467,10 +467,10 @@ namespace RrayTools
         {
             try
             {
-                string dir = Path.Combine(Path.GetTempPath(), "RrayTools", "Icons");
+                string dir = Path.Combine(Path.GetTempPath(), "RRay", "Tools", "Icons");
                 Directory.CreateDirectory(dir);
                 string path = Path.Combine(dir, "rray-tools_16.png");
-                using (var stream = typeof(SwAddin).Assembly.GetManifestResourceStream("RrayTools.launcher.png"))
+                using (var stream = typeof(SwAddin).Assembly.GetManifestResourceStream("RRay.Tools.launcher.png"))
                 {
                     if (stream == null) return null;
                     using (var src = Image.FromStream(stream))
@@ -495,7 +495,7 @@ namespace RrayTools
         {
             try
             {
-                string dir = Path.Combine(Path.GetTempPath(), "RrayTools");
+                string dir = Path.Combine(Path.GetTempPath(), "RRay", "Tools");
                 Directory.CreateDirectory(dir);
                 File.AppendAllText(Path.Combine(dir, "addin.log"), DateTime.Now.ToString("s") + " " + message + System.Environment.NewLine);
             }

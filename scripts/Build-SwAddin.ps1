@@ -15,20 +15,20 @@ $interop = foreach ($name in 'sldworks','swconst','swpublished') {
 
 $out = Join-Path $root 'build'
 New-Item -ItemType Directory -Path $out -Force | Out-Null
-$dll = Join-Path $out 'RrayTools.Addin.dll'
-$src = Join-Path $root 'sw-addin\RrayToolsAddin.cs'
+$dll = Join-Path $out 'RRay.Tools.Addin.dll'
+$src = Join-Path $root 'sw-addin\RRayToolsAddin.cs'
 
 $icons = @(
-    'fast-feature-tree.png',
-    'auto-bom.png',
-    'auto-cut-list.png',
-    'auto-export.png',
-    'drawing-editor.png',
+    'pdm.png',
+    'bom.png',
+    'cutlist.png',
+    'export.png',
+    'drawing.png',
     'launcher.png'
 ) | ForEach-Object {
     $p = Join-Path $root "ui\icons\$_"
     if (!(Test-Path -LiteralPath $p)) { throw "Icon missing: $p" }
-    "/resource:$p,RrayTools.$_"
+    "/resource:$p,RRay.Tools.$_"
 }
 
 $common = @(
@@ -43,11 +43,18 @@ $common = @(
 if ($LASTEXITCODE) {
     Write-Warning 'Could not embed SolidWorks interop types; referencing interop DLLs instead.'
     & $compiler @common ($interop | ForEach-Object { "/reference:$_" }) $src
-    if ($LASTEXITCODE) { throw 'RrayTools.Addin.dll compilation failed.' }
+    if ($LASTEXITCODE) { throw 'RRay.Tools.Addin.dll compilation failed.' }
 }
 Write-Host "Built $dll"
 
 if ($Register) {
+    $inprocKey = 'Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Classes\CLSID\{7D4C8E32-4B9A-4D21-9E5F-2A7C1E6B8F41}\InprocServer32'
+    if (Test-Path -LiteralPath $inprocKey) {
+        Get-ChildItem -LiteralPath $inprocKey -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+    }
+    Remove-Item -LiteralPath 'Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Classes\RrayTools.Addin' -Recurse -Force -ErrorAction SilentlyContinue
+    $legacyDll = Join-Path $out 'RrayTools.Addin.dll'
+    if (Test-Path -LiteralPath $legacyDll) { Remove-Item -LiteralPath $legacyDll -Force -ErrorAction SilentlyContinue }
     $regasm = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\RegAsm.exe'
     & $regasm /codebase $dll
     if ($LASTEXITCODE) { throw 'RegAsm failed. Run this script in an elevated (Administrator) PowerShell.' }
