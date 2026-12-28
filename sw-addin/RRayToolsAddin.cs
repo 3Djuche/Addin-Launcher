@@ -31,7 +31,7 @@ namespace RRay.Tools
     public sealed class SwAddin : ISwAddin
     {
         public const string AddinId = "7D4C8E32-4B9A-4D21-9E5F-2A7C1E6B8F41";
-        private const int CommandGroupId = 681205;
+        private const int CommandGroupId = 681206;
         private const string TabName = "RRay Tools";
 
         private const string PdmGuid = "{00E5E9CC-820C-4391-AF06-C34E50728BCB}";
@@ -144,7 +144,7 @@ namespace RRay.Tools
                 return;
 
             // Remove any prior cached command groups so SolidWorks always builds the full menu & tab fresh.
-            foreach (int oldId in new[] { 681200, 681201, 681202, 681203, 681204, CommandGroupId })
+            foreach (int oldId in new[] { 681200, 681201, 681202, 681203, 681204, 681205, CommandGroupId })
             {
                 try { commands.RemoveCommandGroup2(oldId, true); } catch { }
             }
@@ -177,38 +177,64 @@ namespace RRay.Tools
                 | (int)swDocumentTypes_e.swDocASSEMBLY
                 | (int)swDocumentTypes_e.swDocDRAWING;
 
-            int itemType = (int)(swCommandItemType_e.swMenuItem | swCommandItemType_e.swToolbarItem);
+            int menuOnly = (int)swCommandItemType_e.swMenuItem;
+            int tabOnly = (int)swCommandItemType_e.swToolbarItem;
             int idxFft = -1, idxBom = -1, idxCutList = -1, idxExport = -1, idxDrawing = -1;
             int idxWorkspace = -1, idxCheckOut = -1, idxCheckIn = -1, idxCancelCheckout = -1;
             int idxWriteVault = -1, idxRefUpdates = -1, idxRunExports = -1;
 
-            // Main tools
+            // Tools > RRay Tools menu items (crisp unpadded labels)
             if (hasPdm)
-                idxFft = group.AddCommandItem2("PDM", -1, "Open PDM", "PDM", 0, "RunPdm", "EnablePdm", 1, itemType);
+                group.AddCommandItem2("PDM", -1, "Open PDM", "PDM", 0, "RunPdm", "EnablePdm", 1, menuOnly);
             if (hasBom)
-                idxBom = group.AddCommandItem2("BOM", -1, "Open BOM", "BOM", 1, "RunBom", "EnableBom", 2, itemType);
+                group.AddCommandItem2("BOM", -1, "Open BOM", "BOM", 1, "RunBom", "EnableBom", 2, menuOnly);
             if (hasCutList)
-                idxCutList = group.AddCommandItem2("CutList", -1, "Label cut-list items", "CutList", 2, "RunCutList", "EnableCutList", 3, itemType);
+                group.AddCommandItem2("CutList", -1, "Label cut-list items", "CutList", 2, "RunCutList", "EnableCutList", 3, menuOnly);
             if (hasExport)
-                idxExport = group.AddCommandItem2("Export", -1, "Export STEP files and flat patterns", "Export", 3, "RunExport", "EnableExport", 4, itemType);
+                group.AddCommandItem2("Export", -1, "Export STEP files and flat patterns", "Export", 3, "RunExport", "EnableExport", 4, menuOnly);
             if (hasDrawing)
-                idxDrawing = group.AddCommandItem2("Drawing", -1, "Open Drawing", "Drawing", 4, "RunDrawing", "EnableDrawing", 5, itemType);
+                group.AddCommandItem2("Drawing", -1, "Open Drawing", "Drawing", 4, "RunDrawing", "EnableDrawing", 5, menuOnly);
 
-            // PDM vault & workspace commands (separated in menu with a spacer)
             if (hasPdm)
             {
-                group.AddSpacer2(-1, (int)swCommandItemType_e.swMenuItem);
-                idxWorkspace = group.AddCommandItem2("Workspace Setup", -1, "Configure managed workspace", "Workspace Setup", 0, "RunPdmWorkspace", "EnablePdmWorkspace", 10, itemType);
-                idxCheckOut = group.AddCommandItem2("Check Out for Editing", -1, "Check out the active vault file", "Check Out for Editing", 0, "RunPdmCheckOut", "EnablePdmCheckOut", 11, itemType);
-                idxCheckIn = group.AddCommandItem2("Check In", -1, "Check in the active vault file", "Check In", 0, "RunPdmCheckIn", "EnablePdmCheckIn", 12, itemType);
-                idxCancelCheckout = group.AddCommandItem2("Cancel Checkout", -1, "Cancel checkout of the active vault file", "Cancel Checkout", 0, "RunPdmCancelCheckout", "EnablePdmCancelCheckout", 13, itemType);
-                idxWriteVault = group.AddCommandItem2("Write Vault Values", -1, "Write pending vault values to the active file", "Write Vault Values", 0, "RunPdmWriteVault", "EnablePdmWriteVault", 14, itemType);
-                idxRefUpdates = group.AddCommandItem2("Reference Updates", -1, "Repoint renamed or moved vault references", "Reference Updates", 0, "RunPdmRefUpdates", "EnablePdmRefUpdates", 15, itemType);
-                idxRunExports = group.AddCommandItem2("Run Exports", -1, "Run pending vault exports", "Run Exports", 0, "RunPdmRunExports", "EnablePdmRunExports", 16, itemType);
+                group.AddSpacer2(-1, menuOnly);
+                group.AddCommandItem2("Workspace Setup", -1, "Configure managed workspace", "Workspace Setup", 0, "RunPdmWorkspace", "EnablePdmWorkspace", 10, menuOnly);
+                group.AddCommandItem2("Check Out for Editing", -1, "Check out the active vault file", "Check Out for Editing", 0, "RunPdmCheckOut", "EnablePdmCheckOut", 11, menuOnly);
+                group.AddCommandItem2("Check In", -1, "Check in the active vault file", "Check In", 0, "RunPdmCheckIn", "EnablePdmCheckIn", 12, menuOnly);
+                group.AddCommandItem2("Cancel Checkout", -1, "Cancel checkout of the active vault file", "Cancel Checkout", 0, "RunPdmCancelCheckout", "EnablePdmCancelCheckout", 13, menuOnly);
+                group.AddCommandItem2("Write Vault Values", -1, "Write pending vault values to the active file", "Write Vault Values", 0, "RunPdmWriteVault", "EnablePdmWriteVault", 14, menuOnly);
+                group.AddCommandItem2("Reference Updates", -1, "Repoint renamed or moved vault references", "Reference Updates", 0, "RunPdmRefUpdates", "EnablePdmRefUpdates", 15, menuOnly);
+                group.AddCommandItem2("Run Exports", -1, "Run pending vault exports", "Run Exports", 0, "RunPdmRunExports", "EnablePdmRunExports", 16, menuOnly);
+            }
+
+            // CommandManager tab items (symmetric non-breaking spaces give each add-in section visual breathing room)
+            const string padWide = "\u00A0\u00A0\u00A0\u00A0";
+            const string padMed = "\u00A0\u00A0\u00A0";
+            const string padTrail = "\u00A0\u00A0";
+            if (hasPdm)
+                idxFft = group.AddCommandItem2(padWide + "PDM" + padWide, -1, "Open PDM", "PDM", 0, "RunPdm", "EnablePdm", 101, tabOnly);
+            if (hasBom)
+                idxBom = group.AddCommandItem2(padWide + "BOM" + padWide, -1, "Open BOM", "BOM", 1, "RunBom", "EnableBom", 102, tabOnly);
+            if (hasCutList)
+                idxCutList = group.AddCommandItem2(padMed + "CutList" + padMed, -1, "Label cut-list items", "CutList", 2, "RunCutList", "EnableCutList", 103, tabOnly);
+            if (hasExport)
+                idxExport = group.AddCommandItem2(padMed + "Export" + padMed, -1, "Export STEP files and flat patterns", "Export", 3, "RunExport", "EnableExport", 104, tabOnly);
+            if (hasDrawing)
+                idxDrawing = group.AddCommandItem2(padMed + "Drawing" + padMed, -1, "Open Drawing", "Drawing", 4, "RunDrawing", "EnableDrawing", 105, tabOnly);
+
+            if (hasPdm)
+            {
+                idxWorkspace = group.AddCommandItem2("Workspace Setup" + padTrail, -1, "Configure managed workspace", "Workspace Setup", 0, "RunPdmWorkspace", "EnablePdmWorkspace", 110, tabOnly);
+                idxCheckOut = group.AddCommandItem2("Check Out" + padTrail, -1, "Check out the active vault file", "Check Out for Editing", 0, "RunPdmCheckOut", "EnablePdmCheckOut", 111, tabOnly);
+                idxCheckIn = group.AddCommandItem2("Check In" + padTrail, -1, "Check in the active vault file", "Check In", 0, "RunPdmCheckIn", "EnablePdmCheckIn", 112, tabOnly);
+                idxCancelCheckout = group.AddCommandItem2("Cancel Checkout" + padTrail, -1, "Cancel checkout of the active vault file", "Cancel Checkout", 0, "RunPdmCancelCheckout", "EnablePdmCancelCheckout", 113, tabOnly);
+                idxWriteVault = group.AddCommandItem2("Write Vault Values" + padTrail, -1, "Write pending vault values to the active file", "Write Vault Values", 0, "RunPdmWriteVault", "EnablePdmWriteVault", 114, tabOnly);
+                idxRefUpdates = group.AddCommandItem2("Reference Updates" + padTrail, -1, "Repoint renamed or moved vault references", "Reference Updates", 0, "RunPdmRefUpdates", "EnablePdmRefUpdates", 115, tabOnly);
+                idxRunExports = group.AddCommandItem2("Run Exports" + padTrail, -1, "Run pending vault exports", "Run Exports", 0, "RunPdmRunExports", "EnablePdmRunExports", 116, tabOnly);
             }
 
             if (!group.Activate())
-                throw new InvalidOperationException("Could not activate Rray Tools command group.");
+                throw new InvalidOperationException("Could not activate RRay Tools command group.");
 
             cmdFft = idxFft >= 0 ? group.get_CommandID(idxFft) : 0;
             cmdAutoBom = idxBom >= 0 ? group.get_CommandID(idxBom) : 0;
@@ -226,26 +252,51 @@ namespace RRay.Tools
             Log(string.Format("CommandIDs: PDM={0} BOM={1} CutList={2} Export={3} Drawing={4}",
                 cmdFft, cmdAutoBom, cmdAutoCutList, cmdAutoExport, cmdDrawingEditor));
 
-            int[] pdmSection = NonZero(cmdFft, cmdFftWorkspace, cmdFftCheckOut, cmdFftCheckIn, cmdFftCancelCheckout, cmdFftWriteVault, cmdFftRefUpdates, cmdFftRunExports);
+            // PDM section: large primary PDM button paired with compact stacked Vault actions
+            TabItem[] pdmSection = NonZeroItems(
+                Large(cmdFft),
+                Compact(cmdFftWorkspace),
+                Compact(cmdFftCheckOut),
+                Compact(cmdFftCheckIn),
+                Compact(cmdFftCancelCheckout),
+                Compact(cmdFftWriteVault),
+                Compact(cmdFftRefUpdates),
+                Compact(cmdFftRunExports));
 
             // Distinct CommandManager section per add-in for each document type
             RebuildTab((int)swDocumentTypes_e.swDocPART,
                 pdmSection,
-                NonZero(cmdAutoCutList),
-                NonZero(cmdAutoExport));
+                NonZeroItems(Large(cmdAutoCutList)),
+                NonZeroItems(Large(cmdAutoExport)));
 
             RebuildTab((int)swDocumentTypes_e.swDocASSEMBLY,
                 pdmSection,
-                NonZero(cmdAutoBom),
-                NonZero(cmdAutoCutList),
-                NonZero(cmdAutoExport));
+                NonZeroItems(Large(cmdAutoBom)),
+                NonZeroItems(Large(cmdAutoCutList)),
+                NonZeroItems(Large(cmdAutoExport)));
 
             RebuildTab((int)swDocumentTypes_e.swDocDRAWING,
                 pdmSection,
-                NonZero(cmdDrawingEditor));
+                NonZeroItems(Large(cmdDrawingEditor)));
         }
 
-        private void RebuildTab(int documentType, params int[][] sections)
+        private struct TabItem
+        {
+            public int CommandId;
+            public int DisplayStyle;
+        }
+
+        private static TabItem Large(int commandId)
+        {
+            return new TabItem { CommandId = commandId, DisplayStyle = (int)swCommandTabButtonTextDisplay_e.swCommandTabButton_TextBelow };
+        }
+
+        private static TabItem Compact(int commandId)
+        {
+            return new TabItem { CommandId = commandId, DisplayStyle = (int)swCommandTabButtonTextDisplay_e.swCommandTabButton_TextHorizontal };
+        }
+
+        private void RebuildTab(int documentType, params TabItem[][] sections)
         {
             var nonEmpty = sections.Where(s => s != null && s.Length > 0).ToArray();
             if (nonEmpty.Length == 0) return;
@@ -269,17 +320,18 @@ namespace RRay.Tools
             var tab = commands.AddCommandTab(documentType, TabName);
             if (tab == null) return;
 
-            foreach (int[] section in nonEmpty)
+            foreach (TabItem[] section in nonEmpty)
             {
                 var box = tab.AddCommandTabBox();
-                int[] display = section.Select(id => (int)swCommandTabButtonTextDisplay_e.swCommandTabButton_TextBelow).ToArray();
-                box.AddCommands(section, display);
+                int[] ids = section.Select(item => item.CommandId).ToArray();
+                int[] display = section.Select(item => item.DisplayStyle).ToArray();
+                box.AddCommands(ids, display);
             }
         }
 
-        private static int[] NonZero(params int[] ids)
+        private static TabItem[] NonZeroItems(params TabItem[] items)
         {
-            return ids.Where(id => id != 0).ToArray();
+            return items.Where(item => item.CommandId != 0).ToArray();
         }
 
         // Dispatch helpers
